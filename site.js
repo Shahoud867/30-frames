@@ -110,7 +110,7 @@ function how(){
 function quiet(){
   $$(".nv h3").forEach(h=>scene(h,p=>{ h.style.fontStretch=mix(62,small()?84:122,io(p))+"%" },{start:"top 96%",end:"top 48%",smooth:.3}));
   scene($("#ewin").parentElement,p=>{ const e=io(p); $("#ewin").style.transform=`scale(${mix(small()?2.4:2.9,1,e)})`; $("#ewin img").style.transform=`scale(${mix(1.02,1.12,e)})` },{start:"top 85%",end:"bottom 96%",smooth:.4});
-  scene($(".ask"),p=>{ $(".ask h2").style.transform=`translateY(${mix(70,0,out(p))}px)` },{start:"top bottom",end:"top 30%"});
+  scene($(".contact h2"),p=>{ $(".contact h2").style.transform=`translateY(${mix(small()?0:40,0,out(p))}px)` },{start:"top bottom",end:"top 30%"});
 }
 
 /* ---- nav colour and hiding ---- */
@@ -133,7 +133,7 @@ vv.addEventListener("waiting",()=>vl.hidden=false); for(const e of["playing","ca
 vv.addEventListener("timeupdate",()=>{ if(!watched&&vv.duration&&vv.currentTime/vv.duration>.75){watched=true;track("ad_watched",{ad:openAd.id})} });
 $("#vr").addEventListener("click",()=>load(openAd)); $("#vx").addEventListener("click",()=>view.close()); $("#vp").addEventListener("click",()=>step(-1)); $("#vx2").addEventListener("click",()=>step(1)); $("#vc").addEventListener("click",()=>view.close());
 view.addEventListener("keydown",e=>{ if(e.target===vv) return; if(e.key==="ArrowRight")step(1); if(e.key==="ArrowLeft")step(-1) });
-document.addEventListener("click",e=>{ const b=e.target.closest("[data-ad]"); if(b){ open(b.dataset.ad,b.querySelector(".pic")||b.closest(".feat")?.querySelector(".fs")||b); return } const c=e.target.closest("[data-track]"); if(c) track(c.dataset.track); const pl=e.target.closest("[data-plan]"); if(pl) $("#cp").value=pl.dataset.plan });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-ad]"); if(b){ open(b.dataset.ad,b.querySelector(".pic")||b.closest(".feat")?.querySelector(".fs")||b); return } const c=e.target.closest("[data-track]"); if(c) track(c.dataset.track); const pl=e.target.closest("[data-plan]"); if(pl) $$("[name=plan]").forEach(r=>r.checked=r.value===pl.dataset.plan) });
 
 /* ---- list of every ad ---- */
 const chips=$$(".chips button"), rows=$$("#rows li"); chips.forEach(b=>b.addEventListener("click",()=>{ chips.forEach(c=>c.setAttribute("aria-pressed",c===b)); rows.forEach(r=>r.hidden=b.dataset.f!=="All"&&r.dataset.cat!==b.dataset.f); if(MO) ScrollTrigger.refresh(); track("filter",{type:b.dataset.f}) }));
@@ -151,12 +151,21 @@ tone();
 const form=$("#f"), msg=$("#out"), val=id=>$("#"+id).value.trim(), rules={cn:v=>v?"":"Please add your name.",cs:v=>/^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/.test(v)?"":"Please add your website, like yourbrand.com.",ce:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?"":"Please add an email we can reply to."};
 const check=id=>{ const m=rules[id](val(id)); $("#"+id+"-e").textContent=m; $("#"+id).setAttribute("aria-invalid",!!m); return !m };
 if(SET.email){const m=$("#mailline"); m.hidden=false; m.append("Or write to "); const a=document.createElement("a"); a.href="mailto:"+SET.email; a.textContent=SET.email; m.append(a)}
-form.addEventListener("input",()=>track("form_start"),{once:true}); Object.keys(rules).forEach(id=>{ $("#"+id).addEventListener("blur",()=>val(id)&&check(id)); $("#"+id).addEventListener("input",()=>$("#"+id).getAttribute("aria-invalid")==="true"&&check(id)) });
+form.addEventListener("input",()=>track("form_start"),{once:true}); 
+/* the screen: the visitor's own photo and brand name. Nothing is uploaded. */
+{ const box=$("#try"), img=$("#ti"), name=$("#tn"), file=$("#cf"); let url="";
+  const title=()=>{ const s=val("cs").replace(/^https?:\/\//i,"").replace(/^www\./i,"").split(/[/.?#]/)[0].replace(/[-_]+/g," ").slice(0,24); const t=s?s[0].toUpperCase()+s.slice(1):"Your product here"; name.textContent=t; const long=Math.max(...t.split(" ").map(w=>w.length)); name.style.fontSize=`calc(var(--th)*${s?Math.min(.125,.72/Math.max(long,t.length>14?9:1)).toFixed(3):.082})` };
+  const show=f=>{ if(!f) return; if(!f.type.startsWith("image/")){ $("#tl").textContent="Please choose a photo"; return } if(url) URL.revokeObjectURL(url); url=URL.createObjectURL(f); img.src=url };
+  img.addEventListener("load",()=>{ img.hidden=false; box.classList.add("has"); $("#tl").textContent="Change photo"; const c=document.createElement("canvas"); c.width=c.height=12; const x=c.getContext("2d",{willReadFrequently:true}); x.drawImage(img,0,0,12,12); const d=x.getImageData(0,0,12,12).data; let r=0,g=0,b=0,w=0; for(let i=0;i<d.length;i+=4){ const s=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])+4; r+=d[i]*s; g+=d[i+1]*s; b+=d[i+2]*s; w+=s } const m=Math.max(r,g,b)/w||1, k=Math.min(1,74/m); $("#tv").style.setProperty("--tb",`rgb(${[r,g,b].map(v=>Math.round(v/w*k)).join()})`); track("photo_added") });
+  img.addEventListener("error",()=>{ img.hidden=true; box.classList.remove("has"); $("#tl").textContent="That photo did not open. Try a JPG or PNG" });
+  file.addEventListener("change",()=>show(file.files[0])); $("#cs").addEventListener("input",title);
+  for(const e of["dragenter","dragover"]) box.addEventListener(e,v=>{v.preventDefault();box.classList.add("drag")}); for(const e of["dragleave","drop"]) box.addEventListener(e,v=>{v.preventDefault();box.classList.remove("drag")}); box.addEventListener("drop",v=>show(v.dataTransfer.files[0])) }
+Object.keys(rules).forEach(id=>{ $("#"+id).addEventListener("blur",()=>val(id)&&check(id)); $("#"+id).addEventListener("input",()=>$("#"+id).getAttribute("aria-invalid")==="true"&&check(id)) });
 form.addEventListener("submit",async ev=>{ ev.preventDefault(); const bad=Object.keys(rules).filter(id=>!check(id)); if(bad.length){msg.textContent="Please fix the marked fields.";$("#"+bad[0]).focus();return}
-  const d={name:val("cn"),website:val("cs"),email:val("ce"),plan:val("cp"),note:val("cm")}, btn=$("button",form);
+  const d={name:val("cn"),website:val("cs"),email:val("ce"),plan:$("[name=plan]:checked").value,note:val("cm")}, btn=$("[type=submit]",form);
   if(SET.form_endpoint){ btn.disabled=true; msg.textContent="Sending"; try{ const r=await fetch(SET.form_endpoint,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(d)}); if(!r.ok) throw 0; form.reset(); msg.textContent="Sent. We will reply by email."; track("form_sent") }catch(e){ msg.textContent=SET.email?`That did not send. Please write to ${SET.email}. Your text is still here.`:"That did not send. Please try again. Your text is still here." } btn.disabled=false; return }
-  if(SET.email){ const subject="Product ad: "+d.website, body=`Name: ${d.name}\nWebsite: ${d.website}\nEmail: ${d.email}\nWants: ${d.plan}\n\n${d.note}`, q=encodeURIComponent;
-    msg.textContent=`One more step: press send in the email that opens. If no email opens, use a button below, or write to ${SET.email}.`; const w=$("#ways"); w.hidden=false; $("#gm").href=`https://mail.google.com/mail/?view=cm&fs=1&to=${q(SET.email)}&su=${q(subject)}&body=${q(body)}`;
+  if(SET.email){ const subject="Product ad: "+d.website, body=`Name: ${d.name}\nWebsite: ${d.website}\nEmail: ${d.email}\nWants: ${d.plan}${d.note?`\nProduct: ${d.note}`:""}\n\nI am attaching one photo of my product.`, q=encodeURIComponent;
+    msg.textContent=`One more step: add your photo to the email that opens, then press send. If no email opens, use a button below.`; const w=$("#ways"); w.hidden=false; $("#gm").href=`https://mail.google.com/mail/?view=cm&fs=1&to=${q(SET.email)}&su=${q(subject)}&body=${q(body)}`;
     $("#cp2").onclick=async()=>{ try{ await navigator.clipboard.writeText(`To: ${SET.email}\nSubject: ${subject}\n\n${body}`); msg.textContent=`Copied. Paste it into an email to ${SET.email}.` }catch(e){ msg.textContent=`Copying did not work. Please write to ${SET.email}.` } };
     location.href=`mailto:${SET.email}?subject=${q(subject)}&body=${q(body)}`; track("form_mailto"); return }
   msg.textContent="This form is not connected yet, so nothing was sent. Your text is still here." });
