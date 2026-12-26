@@ -6,7 +6,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const ADS=JSON.parse($("#ads").textContent), BY=Object.fromEntries(ADS.map(a=>[a.id,a])), SET=JSON.parse($("#settings").textContent);
 if(!window.gsap||!window.ScrollTrigger) root.classList.remove("mo");
 const MO=root.classList.contains("mo"), FINE=matchMedia("(hover:hover) and (pointer:fine)").matches, SAVE=!!navigator.connection?.saveData;
-const small=()=>innerWidth<=900, clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t, seg=(p,a,b)=>clamp((p-a)/(b-a));
+const small=()=>innerWidth<=900, VW=()=>root.clientWidth, /* width without the scrollbar */ clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t, seg=(p,a,b)=>clamp((p-a)/(b-a));
 const io=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, out=t=>1-Math.pow(1-t,3), T=(e,x,y,s=1)=>{e.style.transform=`translate3d(${x}px,${y}px,0) scale(${s})`};
 const track=(name,data={})=>{ (window.dataLayer=window.dataLayer||[]).push({event:name,...data}); dispatchEvent(new CustomEvent("30f:"+name,{detail:data})) };
 
@@ -27,7 +27,7 @@ function scene(el,render,{measure,start="top top",end="bottom bottom",smooth=.45
 function hero(){
   const el=$(".hero"), num=$("#num"), win=$("#win"), wall=$("#wall"), say=$("#say"), cue=$("#cue"), scrim=$("#scrim"), count=$("#count"); let G, cols=[];
   const heroAd=ADS.find(a=>a.hero)||ADS[0], rest=ADS.filter(a=>a!==heroAd&&!a.own);
-  function measure(){ if(G&&G.vw===innerWidth&&Math.abs(G.ih-innerHeight)<(small()?140:2)) return; num.style.transform=win.style.cssText=""; const m=small(), n=num.getBoundingClientRect(), w=win.getBoundingClientRect(), pin=win.parentElement.getBoundingClientRect(), vw=innerWidth, vh=pin.height;
+  function measure(){ if(G&&G.vw===VW()&&Math.abs(G.ih-innerHeight)<(small()?140:2)) return; num.style.transform=win.style.cssText=""; const m=small(), n=num.getBoundingClientRect(), w=win.getBoundingClientRect(), pin=win.parentElement.getBoundingClientRect(), vw=VW(), vh=pin.height;
     const Th=m?Math.min(vw*.84*16/9,vh*.86):vh*.86, Tw=Th*9/16, gap=vh*.02, C=m?5:7, R=m?5:3, k=m?vw/(3.1*(Tw+gap)):Math.max(.5,vw/(5.4*(Tw+gap)));
     G={ih:innerHeight,vw,vh,Th,Tw,k,gap,x0:w.left-pin.left+w.width/2-vw/2,y0:w.top-pin.top+w.height/2-vh/2,s0:w.height/Th,S:Math.max(vh/w.height,vw/w.width)*1.25,ox:w.left+w.width/2-n.left,oy:w.top+w.height/2-n.top};
     num.style.transformOrigin=`${G.ox}px ${G.oy}px`;
@@ -48,7 +48,7 @@ function hero(){
 /* statement: three lines, two planes of ads passing behind and in front */
 function statement(){
   const el=$("#state"), [a,b,c]=$$(".ln",el), far=$$(".far img",el), near=$$(".near img",el); let vw,vh,bw;
-  const measure=()=>{vw=innerWidth;vh=innerHeight;bw=b.scrollWidth};
+  const measure=()=>{vw=VW();vh=innerHeight;bw=b.scrollWidth};
   scene(el,p=>{ const q=seg(p,.2,.36), r=out(seg(p,.62,.8));
     a.style.transform=`translateY(calc(-50% - ${q*vh*.75}px))`; a.style.fontStretch=mix(118,62,seg(p,.12,.34))+"%"; a.style.visibility=q>=1?"hidden":"visible";
     b.style.transform=`translate(${mix(vw*1.02,-bw-vw*.12,seg(p,.2,.72))}px,-50%)`;
@@ -60,7 +60,7 @@ function statement(){
 function features(){
   const el=$("#work"), P=$$(".feat",el), n=P.length; let act=-1; el.style.setProperty("--n",n);
   P.forEach((f,i)=>{f.style.zIndex=i+1});
-  scene(el,p=>{ const t=p*(n-1+.62), m=small(), vh=innerHeight, vw=innerWidth, cur=clamp(Math.round(t+.12),0,n-1);
+  scene(el,p=>{ const t=p*(n-1+.62), m=small(), vh=innerHeight, vw=VW(), cur=clamp(Math.round(t+.12),0,n-1);
     P.forEach((f,i)=>{ const k=t-i, e=io(seg(k,-.42,0)), kind=f.dataset.in, next=P[i+1], leave=next?io(seg(k,.58,1)):0, vis=k>-.42&&k<1.001; f.style.visibility=vis?"visible":"hidden"; if(!vis) return;
       let clip="none"; if(i&&e<1) clip={rise:`inset(${(1-e)*100}% 0 0 0)`,gate:(()=>{const h=mix(0,1,e),fw=m?1:vh*.5625/vw,x=(1-Math.min(1,mix(0,fw,Math.min(1,e*2))+Math.max(0,e*2-1)*(1-fw)))*50;return`inset(${(1-Math.min(1,h*2))*50}% ${x}%)`})(),side:`inset(0 0 0 ${(1-e)*100}%)`,drop:`inset(0 0 ${(1-e)*100}% 0)`}[kind]; f.style.clipPath=clip;
       const push=next?.dataset.in, d=clamp(k,-.42,1), sc=push==="gate"?1-leave*.14:1; f.style.transform=`translate3d(${push==="side"?-leave*22:0}%,${push==="rise"?-leave*18:push==="drop"?leave*14:0}%,0) scale(${sc})`;
@@ -78,12 +78,12 @@ function shelf(){
   const el=$("#shelf"), strip=$("#strip"), tiles=$$(".tile",el), words=$$(".gw",el); let M=null;
   const measure=()=>{ strip.style.transform=""; if(small()){ el.style.height=""; tiles.concat(words).forEach(t=>t.style.transform=t.style.fontSize=""); tiles.forEach(t=>$$("img,video",t).forEach(i=>i.style.transform="")); M=null; return }
     words.forEach(g=>{ g.style.fontSize=""; const max=g.parentElement.offsetWidth*.8; if(g.offsetWidth>max) g.style.fontSize=parseFloat(getComputedStyle(g).fontSize)*max/g.offsetWidth+"px" });
-    const w=strip.offsetWidth, base=strip.getBoundingClientRect().left; el.style.height=w-innerWidth+innerHeight+"px"; M={w:w-innerWidth,t:tiles.map(t=>{const r=t.getBoundingClientRect();return[r.left-base,r.width]}),g:words.map(g=>{const r=g.parentElement.getBoundingClientRect();return[r.left-base,r.width,g.offsetWidth]})} };
-  const render=p=>{ if(!M) return; const x=-p*M.w, vw=innerWidth; T(strip,x,0);
+    const w=strip.offsetWidth, base=strip.getBoundingClientRect().left; el.style.height=w-VW()+innerHeight+"px"; M={w:w-VW(),t:tiles.map(t=>{const r=t.getBoundingClientRect();return[r.left-base,r.width]}),g:words.map(g=>{const r=g.parentElement.getBoundingClientRect();return[r.left-base,r.width,g.offsetWidth]})} };
+  const render=p=>{ if(!M) return; const x=-p*M.w, vw=VW(); T(strip,x,0);
     tiles.forEach((t,i)=>{ const [l,w]=M.t[i], c=l+x; if(c>vw+200||c+w<-200) return; const u=(c+w/2)/vw-.5, d=t.classList.contains("z3")?-46:t.classList.contains("z1")?0:-20; T(t,u*-d,0); $(".pic",t).style.setProperty("--u",u); const im=$("img",t); im.style.transform=`translate3d(${u*-9}%,0,0) scale(1.2)`; const v=$("video",t); if(v) v.style.transform=im.style.transform });
     words.forEach((g,i)=>{ const [l,w,gw]=M.g[i], u=clamp((-x+vw-l)/(w+vw)); T(g,mix(0,w-gw,u),0) }) };
   scene(el,render,{measure}); addEventListener("load",()=>{ScrollTrigger.refresh()});
-  el.addEventListener("focusin",e=>{ const i=tiles.indexOf(e.target.closest(".tile")); if(i<0||!M||!e.target.matches(":focus-visible")) return; const [l,w]=M.t[i]; el.querySelector(".pin").scrollLeft=0; scrollTo({top:el.offsetTop+clamp(l+w/2-innerWidth/2,0,M.w)}) });
+  el.addEventListener("focusin",e=>{ const i=tiles.indexOf(e.target.closest(".tile")); if(i<0||!M||!e.target.matches(":focus-visible")) return; const [l,w]=M.t[i]; el.querySelector(".pin").scrollLeft=0; scrollTo({top:el.offsetTop+clamp(l+w/2-VW()/2,0,M.w)}) });
 }
 
 /* offer: one ad, then three openings, then three shapes */
