@@ -58,19 +58,19 @@ function statement(){
 
 /* featured ads: every hand-over between two ads is different */
 function features(){
-  const el=$("#work"), P=$$(".feat",el), n=P.length; let act=-1; el.style.setProperty("--n",n);
+  const el=$("#work"), P=$$(".feat",el), n=P.length; let act=-1, W=[]; el.style.setProperty("--n",n);
   P.forEach((f,i)=>{f.style.zIndex=i+1});
   scene(el,p=>{ const t=p*(n-1+.62), m=small(), vh=innerHeight, vw=VW(), cur=clamp(Math.round(t+.12),0,n-1);
     P.forEach((f,i)=>{ const k=t-i, e=io(seg(k,-.42,0)), kind=f.dataset.in, next=P[i+1], leave=next?io(seg(k,.58,1)):0, vis=k>-.42&&k<1.001; f.style.visibility=vis?"visible":"hidden"; if(!vis) return;
       let clip="none"; if(i&&e<1) clip={rise:`inset(${(1-e)*100}% 0 0 0)`,gate:(()=>{const h=mix(0,1,e),fw=m?1:vh*.5625/vw,x=(1-Math.min(1,mix(0,fw,Math.min(1,e*2))+Math.max(0,e*2-1)*(1-fw)))*50;return`inset(${(1-Math.min(1,h*2))*50}% ${x}%)`})(),side:`inset(0 0 0 ${(1-e)*100}%)`,drop:`inset(0 0 ${(1-e)*100}% 0)`}[kind]; f.style.clipPath=clip;
       const push=next?.dataset.in, d=clamp(k,-.42,1), sc=push==="gate"?1-leave*.14:1; f.style.transform=`translate3d(${push==="side"?-leave*22:0}%,${push==="rise"?-leave*18:push==="drop"?leave*14:0}%,0) scale(${sc})`;
-      const L=f.dataset.l, ft=$(".ft",f), fs=$(".fs",f), s1=$(".s1",f), s2=$(".s2",f), fx=$(".fx",f), g=d-.29;
-      ft.style.transform=`translate3d(${(m?g*-6:(i%2?1:-1)*g*13)}vw,${m?g*-3:g*-7}vh,0)`;
-      if(m) fs.style.transform=`translate3d(0,${g*-5}vh,0) scale(1.12)`; else if(L==="c") fs.style.transform=`translate3d(0,${g*4}vh,0) scale(1.12)`; else if(L==="a"||L==="d") fs.style.transform=`translate(-50%,-50%) translate3d(0,${g*(L==="d"?0:-9)}vh,0)`; else fs.style.transform=`translate3d(0,${g*-16}vh,0)`;
-      if(s1) s1.style.transform=`${L==="d"?"translateX(-100%) ":""}translate3d(0,${g*(L==="d"?26:-52)}vh,0)`; if(s2) s2.style.transform=`translate3d(0,${g*(L==="d"?-26:-96)}vh,0)`;
-      fx.style.transform=`translate3d(0,${(1-out(seg(k,-.2,.12)))*(i?60:0)-Math.max(0,g)*30}px,0)`; });
+      const ft=$(".ft",f), s1=$(".s1",f), s2=$(".s2",f), fx=$(".fx",f), g=clamp(k/.58), far=i?1-out(seg(k,-.34,.06)):0, off=next?io(seg(k,.6,1)):0;
+      ft.style.transform=`translate3d(${W[i]*(far*.35-off*.08)}px,${off*-6}vh,0)`; /* everything travels while ads change, then settles */
+      s1.style.transform=`translate3d(0,${f.dataset.l==="d"?0:far*46-g*2.5-off*26}vh,0)`; s2.style.transform=`translate3d(0,${far*78-g*1-off*44}vh,0)`;
+      fx.style.transform=`translate3d(0,${(1-out(seg(k,-.2,.12)))*(i?60:0)}px,0)`; });
     if(cur!==act){ act=cur; P.forEach((f,i)=>{ i===cur?play($(".fs",f)):stop($(".fs",f)); f.inert=i!==cur }); el.dataset.tone=P[cur].dataset.tone; tone() } },
-  {toggle:on=>{ const f=P[Math.max(0,act)]; on?play($(".fs",f)):stop($(".fs",f)) }});
+  {measure(){ W=P.map(f=>{ const h=$(".ft",f), r=document.createRange(); h.style.fontSize="100px"; r.selectNodeContents(h); const keep=h.style.transform; h.style.transform="none"; const w=h.clientWidth, t=r.getBoundingClientRect().width/(f.getBoundingClientRect().width/f.offsetWidth); h.style.transform=keep; h.style.fontSize=Math.min(95*w/t,innerHeight*(innerHeight>=innerWidth?.115:.3))+"px"; return w }) },
+  toggle:on=>{ const f=P[Math.max(0,act)]; on?play($(".fs",f)):stop($(".fs",f)) }});
 }
 
 /* shelf: the gallery moves sideways, words, tiles and pictures at three speeds */
@@ -138,8 +138,8 @@ document.addEventListener("click",e=>{ const b=e.target.closest("[data-ad]"); if
 /* ---- list of every ad ---- */
 const chips=$$(".chips button"), rows=$$("#rows li"); chips.forEach(b=>b.addEventListener("click",()=>{ chips.forEach(c=>c.setAttribute("aria-pressed",c===b)); rows.forEach(r=>r.hidden=b.dataset.f!=="All"&&r.dataset.cat!==b.dataset.f); if(MO) ScrollTrigger.refresh(); track("filter",{type:b.dataset.f}) }));
 
-if(MO&&FINE){ const peek=$("#peek"), pi=$("img",peek), px=gsap.quickTo(peek,"x",{duration:.45,ease:"power3"}), py=gsap.quickTo(peek,"y",{duration:.45,ease:"power3"}), cur=$("#cur"), cx=gsap.quickTo(cur,"x",{duration:.22,ease:"power3"}), cy=gsap.quickTo(cur,"y",{duration:.22,ease:"power3"}); let over=null;
-  addEventListener("pointermove",e=>{ px(e.clientX); py(e.clientY); cx(e.clientX); cy(e.clientY); const h=e.target.closest?.(".fs,.tile .pic"); if(h!==over){ if(over?.matches(".pic")) stop(over); over=h; if(h?.matches(".pic")) play(h); gsap.to(cur,{opacity:h?1:0,scale:h?1:.4,duration:.25}) } },{passive:true});
+if(MO&&FINE){ const peek=$("#peek"), pi=$("img",peek), px=gsap.quickTo(peek,"x",{duration:.45,ease:"power3"}), py=gsap.quickTo(peek,"y",{duration:.45,ease:"power3"}); let over=null;
+  addEventListener("pointermove",e=>{ px(e.clientX); py(e.clientY); const h=e.target.closest?.(".fs,.tile .pic"); if(h!==over){ if(over?.matches(".pic")) stop(over); over=h; if(h?.matches(".pic")) play(h); } },{passive:true});
   const R=$("#rows"); R.addEventListener("pointerover",e=>{ const r=e.target.closest(".row"); if(r){pi.src=$("img",r).src; gsap.to(peek,{opacity:1,duration:.2})} }); R.addEventListener("pointerleave",()=>gsap.to(peek,{opacity:0,duration:.2})) }
 else if(MO){ const o=new IntersectionObserver(es=>es.forEach(e=>e.intersectionRatio>.8&&small()?play(e.target):stop(e.target)),{threshold:[0,.8]}); $$(".tile .pic").forEach(t=>o.observe(t)) }
 
