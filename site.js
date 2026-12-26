@@ -16,6 +16,7 @@ function play(box){ if(!box||SAVE||!MO) return; const v=$("video",box); if(!v||l
   live.add(box); v.play()?.then(()=>live.has(box)?box.classList.add("on"):v.pause()).catch(()=>live.delete(box)) }
 function stop(box){ if(!box||!live.delete(box)) return; box.classList.remove("on"); $("video",box).pause() }
 document.addEventListener("visibilitychange",()=>{ if(document.hidden) live.forEach(b=>$("video",b).pause()); else live.forEach(b=>$("video",b).play().catch(()=>{})) });
+{ let t; const tidy=()=>live.forEach(b=>{ const s=b.closest("section"); if(!s||b.closest("dialog")) return; const r=s.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) stop(b) }); addEventListener("scroll",()=>{ clearTimeout(t); t=setTimeout(tidy,700) },{passive:true}) } /* nothing keeps playing in a section you have left */
 const loopTag=a=>a.loop?`<video data-src="${a.loop}" muted loop playsinline preload="none" tabindex="-1"></video>`:"";
 
 /* ---- scenes ---- */
@@ -108,7 +109,7 @@ function how(){
 
 /* quiet parts: small, slow moves only */
 function quiet(){
-  $$(".nv h3").forEach(h=>scene(h,p=>{ h.style.fontStretch=mix(62,small()?84:122,io(p))+"%" },{start:"top 96%",end:"top 48%",smooth:.3}));
+  $$(".nv h3").forEach(h=>scene(h,p=>{ h.style.fontStretch=mix(84,112,io(p))+"%" },{start:"top 96%",end:"top 48%",smooth:.3}));
   scene($("#ewin").parentElement,p=>{ const e=io(p); $("#ewin").style.transform=`scale(${mix(small()?2.4:2.9,1,e)})`; $("#ewin img").style.transform=`scale(${mix(1.02,1.12,e)})` },{start:"top 85%",end:"bottom 96%",smooth:.4});
   scene($(".contact h2"),p=>{ $(".contact h2").style.transform=`translateY(${mix(small()?0:40,0,out(p))}px)` },{start:"top bottom",end:"top 30%"});
 }
@@ -125,7 +126,7 @@ const view=$("#view"), vs=$("#vs"), vv=$("#vv"), vl=$("#vl"), ve=$("#ve"); let o
 function load(a){ openAd=a; watched=false; view.style.setProperty("--vb",a.deep); $("#vt").textContent=a.title; $("#vm").textContent=a.own?`${a.len} seconds.`:`${a.product}. ${a.len} seconds. Concept ad for a brand we invented.`; $("#vd").textContent=a.line;
   ve.hidden=true; vl.hidden=false; vs.style.aspectRatio=a.ratio||"9/16"; vv.poster=a.poster; vv.src=a.film; vv.load(); vv.play().catch(()=>{vl.hidden=true});
   const same=ADS.filter(x=>x!==a&&x.category===a.category), rel=same.concat(ADS.filter(x=>x!==a&&x.category!==a.category)).slice(0,3); $("#vrt").textContent=same.length>=3?`More in ${a.category.toLowerCase()}`:"Watch another"; $("#vrel").innerHTML=rel.map(r=>`<button data-ad="${r.id}"><img src="${r.thumb}" alt="" width="92" height="164">${r.title}</button>`).join(""); view.scrollTop=0; track("ad_open",{ad:a.id}) }
-function open(id,from){ const a=BY[id]; if(!a) return; const r=from?.getBoundingClientRect(); if(!view.open){ opener=from; view.showModal(); document.body.style.overflow="hidden"; [...live].forEach(stop) } load(a);
+function open(id,from){ const a=BY[id]; if(!a) return; const r=from?.getBoundingClientRect(); if(!view.open){ opener=from?.closest("button")||from; view.showModal(); document.body.style.overflow="hidden"; [...live].forEach(stop) } load(a);
   if(MO&&r&&r.width&&!view.contains(from)){ const b=vs.getBoundingClientRect(); gsap.fromTo(vs,{x:r.left+r.width/2-b.left-b.width/2,y:r.top+r.height/2-b.top-b.height/2,scale:Math.max(r.width/b.width,.12)},{x:0,y:0,scale:1,duration:.55,ease:"power3.out",clearProps:"transform"}); gsap.fromTo(".vi",{opacity:0,y:24},{opacity:1,y:0,duration:.4,delay:.2,clearProps:"all"}) } }
 const step=d=>load(ADS[(ADS.indexOf(openAd)+d+ADS.length)%ADS.length]);
 view.addEventListener("close",()=>{ vv.pause(); vv.removeAttribute("src"); vv.load(); document.body.style.overflow=""; opener?.focus({preventScroll:true}); opener=null; ScrollTrigger?.update?.() });
@@ -136,12 +137,20 @@ view.addEventListener("keydown",e=>{ if(e.target===vv) return; if(e.key==="Arrow
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-ad]"); if(b){ open(b.dataset.ad,b.querySelector(".pic")||b.closest(".feat")?.querySelector(".fs")||b); return } const c=e.target.closest("[data-track]"); if(c) track(c.dataset.track); const pl=e.target.closest("[data-plan]"); if(pl) $$("[name=plan]").forEach(r=>r.checked=r.value===pl.dataset.plan) });
 
 /* ---- list of every ad ---- */
-const chips=$$(".chips button"), rows=$$("#rows li"); chips.forEach(b=>b.addEventListener("click",()=>{ chips.forEach(c=>c.setAttribute("aria-pressed",c===b)); rows.forEach(r=>r.hidden=b.dataset.f!=="All"&&r.dataset.cat!==b.dataset.f); if(MO) ScrollTrigger.refresh(); track("filter",{type:b.dataset.f}) }));
+const chips=$$(".chips button"), rows=$$("#rows li"), more=$("#more"), list=$("#rows");
+const filter=f=>{ chips.forEach(c=>c.setAttribute("aria-pressed",c.dataset.f===f)); let n=0; rows.forEach(r=>{ r.hidden=f!=="All"&&r.dataset.cat!==f; if(!r.hidden) r.classList.toggle("x",++n>10) }); more.hidden=!(n>10&&innerWidth<=700&&list.classList.contains("few")); if(MO) ScrollTrigger.refresh() };
+list.classList.add("few"); filter("All"); more.addEventListener("click",()=>{ list.classList.remove("few"); more.hidden=true; rows.filter(r=>!r.hidden)[10]?.querySelector("button").focus({preventScroll:true}); if(MO) ScrollTrigger.refresh() });
+chips.forEach(b=>b.addEventListener("click",()=>{ filter(b.dataset.f); track("filter",{type:b.dataset.f}) })); $$("[data-cat][href]").forEach(a=>a.addEventListener("click",()=>filter(a.dataset.cat)));
 
-if(MO&&FINE){ const peek=$("#peek"), pi=$("img",peek), px=gsap.quickTo(peek,"x",{duration:.45,ease:"power3"}), py=gsap.quickTo(peek,"y",{duration:.45,ease:"power3"}); let over=null;
-  addEventListener("pointermove",e=>{ px(e.clientX); py(e.clientY); const h=e.target.closest?.(".fs,.tile .pic"); if(h!==over){ if(over?.matches(".pic")) stop(over); over=h; if(h?.matches(".pic")) play(h); } },{passive:true});
-  const R=$("#rows"); R.addEventListener("pointerover",e=>{ const r=e.target.closest(".row"); if(r){pi.src=$("img",r).src; gsap.to(peek,{opacity:1,duration:.2})} }); R.addEventListener("pointerleave",()=>gsap.to(peek,{opacity:0,duration:.2})) }
-else if(MO){ const o=new IntersectionObserver(es=>es.forEach(e=>e.intersectionRatio>.8&&small()?play(e.target):stop(e.target)),{threshold:[0,.8]}); $$(".tile .pic").forEach(t=>o.observe(t)) }
+/* silent previews: one at a time. Mouse and keyboard: the card you are on. Touch: the card nearest the middle of the screen. */
+{ let now=null; const PIC=".tile .pic,.card .pic"; const only=p=>{ if(p===now) return; if(now){ const o=now; stop(o); const v=$("video",o); if(v.readyState) v.currentTime=0 } now=p; if(p) play(p) };
+  if(MO&&FINE) addEventListener("pointermove",e=>only(e.target.closest?.(PIC)||e.target.closest?.(".card")?.querySelector(".pic")||null),{passive:true});
+  if(MO&&FINE) document.addEventListener("pointerleave",()=>only(null));
+  document.addEventListener("focusin",e=>{ if(e.target.matches(".tile:focus-visible,.card:focus-visible")) only($(".pic",e.target)) }); document.addEventListener("focusout",e=>{ if(e.target.matches(".tile,.card")) only(null) });
+  if(MO&&!FINE){ const seen=new Set(), io2=new IntersectionObserver(es=>es.forEach(e=>e.intersectionRatio>.75?seen.add(e.target):seen.delete(e.target)),{threshold:[0,.75]}); $$(PIC).forEach(p=>io2.observe(p)); let t;
+    const pick=()=>{ if(view.open) return only(null); let best=null, d=1e9; seen.forEach(p=>{ const r=p.getBoundingClientRect(), k=Math.hypot(r.left+r.width/2-innerWidth/2,r.top+r.height/2-innerHeight/2); if(r.width&&k<d){d=k;best=p} }); only(best) };
+    const later=()=>{ clearTimeout(t); t=setTimeout(pick,180) }; addEventListener("scroll",later,{passive:true}); $$(".grp").forEach(g=>g.addEventListener("scroll",later,{passive:true})); view.addEventListener("close",later) }
+  view.addEventListener("close",()=>{ now=null }) }
 
 if(MO){ gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ignoreMobileResize:true}); shelf(); hero(); statement(); features(); offer(); how(); quiet(); ScrollTrigger.sort();
   let W=innerWidth,H=innerHeight; ScrollTrigger.addEventListener("refreshInit",()=>{ scenes.forEach(s=>s.measure?.()) }); ScrollTrigger.addEventListener("refresh",()=>scenes.forEach(s=>s.render())); document.fonts?.ready.then(()=>ScrollTrigger.refresh()) }

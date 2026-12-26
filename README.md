@@ -6,7 +6,7 @@ Website of 30 Frames, a small studio that makes short vertical product ads for o
 
 - Plain HTML, CSS and JavaScript, no build step needed to host it
 - Scroll scenes built with GSAP ScrollTrigger and CSS sticky sections
-- Twenty-five ads, each with a short silent preview and the full video with sound
+- A gallery of ads, each with a short silent preview and the full video with sound
 - Works with a keyboard, on small phones, without JavaScript, and with reduced motion turned on
 
 All brands in the ads are invented by us.
