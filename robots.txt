@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shahoud867.github.io/30-frames/sitemap.xml
