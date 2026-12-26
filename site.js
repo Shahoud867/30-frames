@@ -68,7 +68,7 @@ function features(){
       ft.style.transform=`translate3d(${W[i]*(far*.35-off*.08)}px,${off*-6}vh,0)`; /* everything travels while ads change, then settles */
       s1.style.transform=`translate3d(0,${f.dataset.l==="d"?0:far*46-g*2.5-off*26}vh,0)`; s2.style.transform=`translate3d(0,${far*78-g*1-off*44}vh,0)`;
       fx.style.transform=`translate3d(0,${(1-out(seg(k,-.2,.12)))*(i?60:0)}px,0)`; });
-    if(cur!==act){ act=cur; P.forEach((f,i)=>{ i===cur?play($(".fs",f)):stop($(".fs",f)); f.inert=i!==cur }); el.dataset.tone=P[cur].dataset.tone; tone() } },
+    if(cur!==act){ act=cur; P.forEach((f,i)=>{ i===cur?play($(".fs",f)):stop($(".fs",f)); f.inert=i!==cur }); } const top=clamp(Math.floor(t+.1),0,n-1); if(el._top!==P[top]){ el._top=P[top]; el.dataset.tone=P[top].dataset.tone; tone() } },
   {measure(){ W=P.map(f=>{ const h=$(".ft",f), r=document.createRange(); h.style.fontSize="100px"; r.selectNodeContents(h); const keep=h.style.transform; h.style.transform="none"; const w=h.clientWidth, t=r.getBoundingClientRect().width/(f.getBoundingClientRect().width/f.offsetWidth); h.style.transform=keep; h.style.fontSize=Math.min(95*w/t,innerHeight*(innerHeight>=innerWidth?.115:.3))+"px"; return w }) },
   toggle:on=>{ const f=P[Math.max(0,act)]; on?play($(".fs",f)):stop($(".fs",f)) }});
 }
@@ -115,7 +115,7 @@ function quiet(){
 
 /* ---- nav colour and hiding ---- */
 const nav=$("#nav"), toned=$$("[data-tone]").filter(e=>e!==nav&&!e.matches(".feat")).concat($("#work")); let lastY=scrollY;
-function tone(){ const y=nav.offsetHeight/2; let cur=null; for(const s of toned){ const r=s.getBoundingClientRect(); if(r.top<=y&&r.bottom>y) cur=s } if(cur) nav.dataset.tone=cur.dataset.tone||"light" }
+function tone(){ const y=nav.offsetHeight/2; let cur=null; for(const s of toned){ const r=s.getBoundingClientRect(); if(r.top<=y&&r.bottom>y) cur=s } if(!cur) return; nav.dataset.tone=cur.dataset.tone||"light"; nav.dataset.on=cur.id; const on=cur._top||cur; nav.style.backgroundColor=scrollY>40&&$("#menu").hidden?getComputedStyle(on).backgroundColor:"transparent" }
 addEventListener("scroll",()=>{ const y=scrollY; if(Math.abs(y-lastY)>6){ nav.classList.toggle("up",y>lastY&&y>innerHeight*.5&&$("#menu").hidden); lastY=y } tone() },{passive:true});
 const burger=$("#burger"), menu=$("#menu"); const setMenu=o=>{menu.hidden=!o;burger.setAttribute("aria-expanded",o);document.body.style.overflow=o?"hidden":"";o?nav.dataset.tone="light":tone(); $("main").inert=o; $("footer").inert=o};
 burger.addEventListener("click",()=>setMenu(menu.hidden)); menu.addEventListener("click",e=>e.target.closest("a")&&setMenu(false)); addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){setMenu(false);burger.focus()}}); addEventListener("resize",()=>!small()&&!menu.hidden&&setMenu(false));

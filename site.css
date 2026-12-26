@@ -13,7 +13,7 @@ h2{font-size:clamp(38px,5.6vw,92px)}a{color:inherit}button,input,select,textarea
 .btn.ink{background:var(--ink);color:var(--pale)}.btn.ink:hover{background:var(--room3)}.btn.small{min-height:44px;padding:0 18px;font-size:15px}.btn[disabled]{opacity:.55}
 
 /* nav */
-#nav{position:fixed;inset:0 0 auto;z-index:40;height:var(--nav);padding:0 var(--g);display:flex;align-items:center;gap:30px;color:var(--pale);transition:color .3s,transform .45s var(--e)}
+#nav{position:fixed;inset:0 0 auto;z-index:40;height:var(--nav);padding:0 var(--g);display:flex;align-items:center;gap:30px;color:var(--pale);transition:color .3s,background-color .3s,transform .45s var(--e)}
 #nav[data-tone=dark]{color:var(--ink)}#nav.up{transform:translateY(-100%)}#nav:focus-within{transform:none}
 .logo svg{height:44px;width:auto}#nav nav{margin-left:auto;display:flex;gap:28px;font-size:15.5px;font-weight:550}#nav nav a{text-decoration:none;padding:12px 0;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 9px)/0 1.5px no-repeat;transition:background-size .35s var(--e)}#nav nav a:hover{background-size:100% 1.5px}
 .burger{display:none;width:48px;height:48px;position:relative;z-index:2}.burger i{position:absolute;left:11px;right:11px;height:2px;background:currentColor;top:19px;transition:transform .3s var(--e)}.burger i+i{top:28px}.burger[aria-expanded=true] i{transform:translateY(4.5px) rotate(45deg)}.burger[aria-expanded=true] i+i{transform:translateY(-4.5px) rotate(-45deg)}
@@ -157,3 +157,4 @@ footer{background:var(--room);color:var(--pale);overflow:clip;padding:clamp(60px
 @media(min-width:901px){#count{font-size:min(8.6vw,15vh)}}
 @media(max-width:1180px){.pick{grid-template-columns:1fr 1fr}.pick label:nth-child(n+4){margin-top:-2px}.pick label:nth-of-type(3){margin-left:0}.try{--th:clamp(440px,64vh,620px)}}
 @media(max-width:820px){.contact .w{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.try{grid-row:auto}.contact h2{font-size:clamp(46px,15.2vw,120px)}.try{--th:min(118vw,560px);width:calc(var(--th)*.5625);display:block}.tnote{max-width:none;width:calc(100vw - var(--g)*2)}.fld{grid-template-columns:minmax(0,1fr);padding-top:14px}.fld label{font-size:16px}.fld input,.fld textarea{padding:3px 0 12px;font-size:25px}.fld em{grid-column:1}.pick span{padding:13px 12px}.send .btn{width:100%}}
+#nav[data-on=contact] .btn{background:var(--ink);color:var(--pale)}
